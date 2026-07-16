@@ -430,6 +430,21 @@ def test_reasoning_model_requirements(model_name):
     assert lm.kwargs["max_completion_tokens"] is None
 
 
+@pytest.mark.parametrize("model_name", ["openai/o1", "openai/gpt-5-nano", "openai/gpt-5-mini"])
+def test_reasoning_model_rejects_zero_temperature(model_name):
+    # temperature=0.0 is falsy in Python; the validation guard must still reject it for
+    # reasoning models since only temperature=1.0 or None is allowed.
+    with pytest.raises(
+        dspy.LMConfigurationError,
+        match=r"reasoning models require passing temperature=1\.0 or None and max_tokens >= 16000 or None",
+    ):
+        dspy.LM(
+            model=model_name,
+            temperature=0.0,
+            max_tokens=16_000,
+        )
+
+
 def test_gpt_5_chat_not_reasoning_model():
     """Test that gpt-5-chat is NOT treated as a reasoning model."""
     # Should NOT raise validation error - gpt-5-chat is not a reasoning model

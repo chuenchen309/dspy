@@ -122,7 +122,7 @@ class LM(BaseLM):
     def _get_initial_kwargs(self, *, temperature, max_tokens, **kwargs) -> dict[str, Any]:
         # Override BaseLM's default kwargs shape for LiteLLM/model-family-specific token parameters.
         if _is_openai_reasoning_model(self.model):
-            if (temperature and temperature != 1.0) or (max_tokens and max_tokens < 16000):
+            if (temperature is not None and temperature != 1.0) or (max_tokens is not None and max_tokens < 16000):
                 raise LMConfigurationError(
                     "OpenAI's reasoning models require passing temperature=1.0 or None and max_tokens >= 16000 or None to "
                     "`dspy.LM(...)`, e.g., dspy.LM('openai/gpt-5', temperature=1.0, max_tokens=16000)",
